@@ -1,16 +1,38 @@
+/* Fonts match the personal page: Manrope for headings, DM Sans for text. */
 @font-face {
-  font-family: "Cormorant Garamond";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("../fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Cormorant Garamond";
+  font-family: "Manrope";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");
+  src: url("../fonts/manrope-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/manrope-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin-600-normal.woff2") format("woff2");
 }
 
 :root {
@@ -29,8 +51,8 @@
      point #A9DCD4). */
   --term-text: #5b6c7b;
   --term-visual: #e8b10c;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: Arial, Helvetica, sans-serif;
+  --display: Manrope, "Helvetica Neue", Arial, sans-serif;
+  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -61,21 +83,24 @@ a { color: inherit; text-decoration: none; }
 
 .title {
   margin: 0 auto;
-  max-width: 900px;
-  font-family: var(--serif);
-  font-size: 48px;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  max-width: 1040px;
+  font-family: var(--display);
   color: var(--ink);
 }
 .title-first {
   display: block;
-  font-weight: 600;
+  font-size: clamp(36px, 6.2vw, 68px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
 }
 .title-second {
   display: block;
-  margin-top: 6px;
-  font-weight: 500;
+  margin-top: 14px;
+  font-size: clamp(21px, 2.9vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 .term-text { color: var(--term-text); }
 .term-visual { color: var(--term-visual); }
@@ -92,7 +117,7 @@ a { color: inherit; text-decoration: none; }
 .author-list {
   gap: 2px 11px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.55;
   color: var(--author);
 }
@@ -146,20 +171,20 @@ sup {
 /* ---------- corner logo ---------- */
 .monogram {
   position: fixed;
-  top: 16px;
-  left: 24px;
+  top: 18px;
+  left: 22px;
   z-index: 50;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .monogram .logo {
-  height: 28px;
+  height: 22px;
   width: auto;
   transition: transform 0.3s cubic-bezier(.2, .8, .2, 1);
 }
@@ -202,17 +227,16 @@ sup {
   background: var(--panel);
   border: 1px solid var(--panel-line);
   color: #9aa8b4;
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 @media (max-width: 760px) {
   body { font-size: 16px; }
   .hero { padding-top: 72px; }
-  .monogram { top: 12px; left: 14px; font-size: 22px; }
-  .monogram .logo { height: 22px; }
-  .title { font-size: 34px; }
+  .monogram { top: 12px; left: 14px; font-size: 17px; }
+  .monogram .logo { height: 19px; }
   .hero-media { margin-top: 28px; }
 }
