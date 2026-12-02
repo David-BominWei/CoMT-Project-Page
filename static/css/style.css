@@ -26,9 +26,9 @@
   /* Thought colours follow the CoVT page palette.
      Textual thought: deep blue, clear of the token colours
      (gdino #F5D889, gdepth #CDC8F6, instance #F2B3AE, point #A9DCD4).
-     Latent visual thought: bright yellow, used as a highlighter. */
+     Latent visual thought: yellow. */
   --term-text: #1d3f8c;
-  --term-visual: #f5c518;
+  --term-visual: #e8b10c;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: Arial, Helvetica, sans-serif;
 }
@@ -78,9 +78,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 500;
 }
 .term-text { color: var(--term-text); }
-.term-visual {
-  background: linear-gradient(transparent 54%, var(--term-visual) 54%, var(--term-visual) 82%, transparent 82%);
-}
+.term-visual { color: var(--term-visual); }
 
 .paper-authors { margin-top: 26px; }
 
@@ -153,8 +151,7 @@ sup {
   z-index: 50;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px 8px 12px;
+  padding: 8px 14px;
   border: 1px solid var(--panel-line);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.72);
@@ -171,14 +168,6 @@ sup {
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 6px 18px rgba(24, 35, 47, 0.08);
 }
-.monogram .mark {
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--term-text) 50%, var(--term-visual) 50%);
-  transition: transform 0.3s cubic-bezier(.2, .8, .2, 1);
-}
-.monogram:hover .mark { transform: rotate(90deg); }
 
 /* ---------- reveal (as on the personal page) ---------- */
 .reveal {
