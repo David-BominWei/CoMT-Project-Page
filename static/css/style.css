@@ -23,11 +23,11 @@
   --btn: #292d32;
   --panel: #f7f9fb;
   --panel-line: #e3eaf0;
-  /* Thought colours follow the CoVT page palette.
-     Textual thought: bright blue, clear of the token colours
-     (gdino #F5D889, gdepth #CDC8F6, instance #F2B3AE, point #A9DCD4).
-     Latent visual thought: yellow. */
-  --term-text: #1f7ae0;
+  /* Thought colours. Textual thought stays a neutral slate so only the
+     latent visual side carries colour (yellow). Both are clear of the
+     token colours (gdino #F5D889, gdepth #CDC8F6, instance #F2B3AE,
+     point #A9DCD4). */
+  --term-text: #5b6c7b;
   --term-visual: #e8b10c;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: Arial, Helvetica, sans-serif;
@@ -143,31 +143,27 @@ sup {
 .btn svg { width: 17px; height: 17px; }
 .btn.disabled { opacity: 0.45; pointer-events: none; }
 
-/* ---------- floating monogram (as on the personal page) ---------- */
+/* ---------- corner logo ---------- */
 .monogram {
   position: fixed;
   top: 18px;
-  left: 18px;
+  left: 22px;
   z-index: 50;
   display: inline-flex;
   align-items: center;
-  padding: 8px 14px;
-  border: 1px solid var(--panel-line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  gap: 8px;
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
-.monogram:hover {
-  border-color: #c9d5df;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 6px 18px rgba(24, 35, 47, 0.08);
+.monogram .logo {
+  height: 22px;
+  width: auto;
+  transition: transform 0.3s cubic-bezier(.2, .8, .2, 1);
 }
+.monogram:hover .logo { transform: rotate(-8deg); }
 
 /* ---------- reveal (as on the personal page) ---------- */
 .reveal {
@@ -215,7 +211,8 @@ sup {
 @media (max-width: 760px) {
   body { font-size: 16px; }
   .hero { padding-top: 72px; }
-  .monogram { top: 12px; left: 12px; }
+  .monogram { top: 12px; left: 14px; font-size: 19px; }
+  .monogram .logo { height: 19px; }
   .title { font-size: 34px; }
   .hero-media { margin-top: 28px; }
 }
