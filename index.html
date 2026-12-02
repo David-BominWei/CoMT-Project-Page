@@ -3,59 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chain-of-Multimodal-Thought: Interleaved Textual and Latent Visual Reasoning</title>
+  <title>CoMT — Project Page</title>
   <meta name="description" content="Chain-of-Multimodal-Thought (CoMT) interleaves free-form text with continuous visual thoughts to improve perceptual reasoning while preserving the analytical strengths of textual chain-of-thought.">
   <meta property="og:title" content="Chain-of-Multimodal-Thought: Interleaved Textual and Latent Visual Reasoning">
   <meta property="og:description" content="CoMT interleaves free-form text with continuous visual thoughts in one reasoning chain.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="static/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="static/fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
 
+<nav class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">CoMT</span>
+  </div>
+</nav>
+
 <header class="hero">
-  <div class="container">
+  <div class="hero-inner">
+    <p class="kicker">Paper · CoMT</p>
+
     <h1 class="title">
-      <span class="title-first">Chain-of-Multimodal-Thought:</span>
-      <span class="title-second">Interleaved <span class="term-text">Textual</span> and <span class="term-visual">Latent Visual</span> Reasoning</span>
+      <span class="title-highlight">Chain-of-Multimodal-Thought</span>: Interleaved <span class="term-text">Textual</span> and <span class="term-visual">Latent Visual</span> Reasoning
     </h1>
 
-    <div class="paper-authors">
-      <div class="author-list">
-        <span class="author">Bomin Wei<sup>1</sup></span>
-        <span class="author">Junwei Yu<sup>2</sup></span>
-        <span class="author">Yiming Qin<sup>3</sup></span>
-        <span class="author">Konstantinos Kallidromitis<sup>4</sup></span>
-        <span class="author">Jiaxin Ge<sup>5</sup></span>
-        <span class="author">Trevor Darrell<sup>5</sup></span>
-        <span class="author">Xudong Wang<sup>6,*</sup></span>
-      </div>
-      <div class="affiliation-list">
-        <span><sup>1</sup>University of California, Los Angeles</span>
-        <span><sup>2</sup>Voio</span>
-        <span><sup>3</sup>Duke University</span>
-        <span><sup>4</sup>Panasonic</span>
-        <span><sup>5</sup>University of California, Berkeley</span>
-        <span><sup>6</sup>Physical Intelligence</span>
-      </div>
-      <div class="author-notes"><span><sup>*</sup>Corresponding author.</span></div>
+    <div class="author-block">
+      <p class="author-list">
+        <span class="author">Bomin Wei<sup>1</sup></span>,
+        <span class="author">Junwei Yu<sup>2</sup></span>,
+        <span class="author">Yiming Qin<sup>3</sup></span>,
+        <span class="author">Konstantinos Kallidromitis<sup>4</sup></span>,<br>
+        <span class="author">Jiaxin Ge<sup>5</sup></span>,
+        <span class="author">Trevor Darrell<sup>5</sup></span>,
+        <span class="author">Xudong Wang<sup>6*</sup></span>
+      </p>
+      <p class="affiliation">
+        <span>UCLA<sup>1</sup></span>
+        <span>Voio<sup>2</sup></span>
+        <span>Duke University<sup>3</sup></span>
+        <span>Panasonic<sup>4</sup></span>
+        <span>UC Berkeley<sup>5</sup></span>
+        <span>Physical Intelligence<sup>6</sup></span>
+      </p>
+      <p class="affiliation note">*Corresponding author</p>
     </div>
 
-    <nav class="links">
-      <a class="btn disabled" href="#" aria-disabled="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-        arXiv
-      </a>
-      <a class="btn" href="https://github.com/David-BominWei/CoMT">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub
-      </a>
-    </nav>
+    <div class="cta">
+      <a class="btn btn-arxiv disabled" href="#" aria-disabled="true">arXiv</a>
+      <a class="btn btn-code" href="https://github.com/David-BominWei/CoMT">Code</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="container">
+  <section class="media">
     <!-- Hero video goes here. Replace the placeholder div with e.g.
          <div class="hero-media"><video src="static/videos/teaser.mp4" autoplay muted loop playsinline></video></div> -->
     <div class="hero-media placeholder">Video</div>
