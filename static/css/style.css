@@ -24,10 +24,10 @@
   --panel: #f7f9fb;
   --panel-line: #e3eaf0;
   /* Thought colours follow the CoVT page palette.
-     Textual thought: deep blue, clear of the token colours
+     Textual thought: bright blue, clear of the token colours
      (gdino #F5D889, gdepth #CDC8F6, instance #F2B3AE, point #A9DCD4).
      Latent visual thought: yellow. */
-  --term-text: #1d3f8c;
+  --term-text: #1f7ae0;
   --term-visual: #e8b10c;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: Arial, Helvetica, sans-serif;
