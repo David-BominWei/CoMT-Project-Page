@@ -31,7 +31,7 @@
         <span class="author">Konstantinos Kallidromitis<sup>4</sup></span>
         <span class="author">Jiaxin Ge<sup>5</sup></span>
         <span class="author">Trevor Darrell<sup>5</sup></span>
-        <span class="author">XuDong Wang<sup>6,*</sup></span>
+        <span class="author">XuDong Wang<sup>3,5,*</sup></span>
       </div>
       <div class="affiliation-list">
         <span><sup>1</sup>University of California, Los Angeles</span>
@@ -39,7 +39,6 @@
         <span><sup>3</sup>Duke University</span>
         <span><sup>4</sup>Panasonic</span>
         <span><sup>5</sup>University of California, Berkeley</span>
-        <span><sup>6</sup>Physical Intelligence</span>
       </div>
       <div class="author-notes"><span><sup>*</sup>Corresponding author.</span></div>
     </div>
@@ -59,12 +58,59 @@
 
 <main>
   <section class="container">
-    <!-- Hero video goes here. Replace the placeholder div with e.g.
-         <div class="hero-media"><video src="static/videos/teaser.mp4" autoplay muted loop playsinline></video></div> -->
-    <div class="hero-media placeholder reveal" style="--d: 320ms">Video</div>
+    <!-- Live demo: one CoMT reasoning chain at a time, typed out in a loop (static/js/demo.js). -->
+    <div class="demo reveal" style="--d: 320ms" aria-label="Animated examples of CoMT reasoning">
+      <div class="stage">
+        <figure class="st-media"><img class="st-img" src="static/images/demo/bear.jpg" alt=""></figure>
+
+        <div class="st-text">
+          <p class="st-kind"></p>
+          <p class="st-q"></p>
+          <div class="st-trace" tabindex="0"></div>
+          <p class="st-answer"><span class="ans-tag">&lt;answer&gt;</span><span class="ans-box"></span><span class="ans-choice"></span><span class="ans-check" aria-label="correct"></span></p>
+        </div>
+
+        <div class="st-dec">
+          <p class="dec-title">Decoders <span>(optional)</span></p>
+          <div class="dec" data-dec="depth">
+            <div class="dec-box">Depth<br>decoder</div>
+            <div class="dec-out"><img class="o-depth" src="static/images/demo/bear_gdepth.jpg" alt=""></div>
+          </div>
+          <div class="dec" data-dec="inst">
+            <div class="dec-box sam">SAM 3<br>decoder</div>
+            <div class="dec-out inst-out">
+              <img class="o-base" src="static/images/demo/bear.jpg" alt="">
+              <img class="o-inst" data-inst="1" src="static/images/demo/bear_inst1.png" alt="">
+              <img class="o-inst" data-inst="2" src="static/images/demo/bear_inst2.png" alt="">
+              <img class="o-inst" data-inst="3" src="static/images/demo/bear_inst3.png" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <button class="tl-play" type="button" aria-label="Pause animation" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6c0 .5.5.8.9.5l7-4.8a.6.6 0 000-1L5.9 2.7c-.4-.3-.9 0-.9.5z"/></svg>
+        </button>
+        <div class="tl-scenes" role="tablist"></div>
+        <div class="tl-bar"><div class="tl-fill"></div><div class="tl-ticks"></div></div>
+      </div>
+
+      <div class="demo-legend">
+        <span class="lg"><span class="lg-text">Aa</span><span class="term-text">Textual thought</span></span>
+        <span class="lg-note"><span class="term-visual">Latent visual</span> tokens:</span>
+        <span class="lg"><span class="tok gdino"></span>gdino</span>
+        <span class="lg"><span class="tok gdepth"></span>gdepth</span>
+        <span class="lg"><span class="tok inst1"></span><span class="tok inst2"></span><span class="tok inst3"></span>instance</span>
+        <span class="lg"><span class="tok sp"></span>start / end</span>
+      </div>
+    </div>
   </section>
 </main>
 
 <script src="static/js/main.js"></script>
+<script src="static/js/demo_traces.js"></script>
+<script src="static/js/demo.js"></script>
 </body>
 </html>
