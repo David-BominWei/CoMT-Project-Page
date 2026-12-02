@@ -146,20 +146,20 @@ sup {
 /* ---------- corner logo ---------- */
 .monogram {
   position: fixed;
-  top: 18px;
-  left: 22px;
+  top: 16px;
+  left: 24px;
   z-index: 50;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 .monogram .logo {
-  height: 22px;
+  height: 28px;
   width: auto;
   transition: transform 0.3s cubic-bezier(.2, .8, .2, 1);
 }
@@ -211,8 +211,8 @@ sup {
 @media (max-width: 760px) {
   body { font-size: 16px; }
   .hero { padding-top: 72px; }
-  .monogram { top: 12px; left: 14px; font-size: 19px; }
-  .monogram .logo { height: 19px; }
+  .monogram { top: 12px; left: 14px; font-size: 22px; }
+  .monogram .logo { height: 22px; }
   .title { font-size: 34px; }
   .hero-media { margin-top: 28px; }
 }
