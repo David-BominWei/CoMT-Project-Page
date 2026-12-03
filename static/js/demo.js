@@ -23,6 +23,9 @@
       kind: 'Analytical reasoning',
       img: 'static/images/demo/geometry.jpg',
       decode: {},
+      // The one edit to a raw output: this run's gdepth span (and its "Front-to-back:"
+      // label) is left out of the page, since no depth decode is shown for it.
+      drop: /\s*Front-to-back:\s*<\|gdepth_start\|>[\s\S]*?<\|gdepth_end\|>/,
     },
   ];
 
@@ -34,7 +37,7 @@
   // ---------- parse the raw model output into text and token spans ----------
   const SPAN_RE = /<\|(gdino|gdepth|sam)_start\|>([\s\S]*?)<\|\1_(end|empty)\|>/g;
   function parse(sc) {
-    const raw = DATA[sc.key].output;
+    const raw = sc.drop ? DATA[sc.key].output.replace(sc.drop, '') : DATA[sc.key].output;
     const think = raw.split('</think>')[0].replace(/^<think>\s*/, '');
     const ans = (raw.split('<answer>')[1] || '').split('</answer>')[0];
     const boxed = (ans.match(/\\boxed\{([^}]*)\}/) || [, DATA[sc.key].answer])[1];
@@ -164,6 +167,13 @@
       ops.push({ ms: 80, tick: val, step: once(() => {
         g = document.createElement('span');
         g.className = 'tok-group';
+        g.dataset.kind = val;
+        g.dataset.n = n;
+        g.dataset.dec = decName || '';
+        g.dataset.idx = idx || '';
+        g.tabIndex = 0;
+        g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', `${kindName(val)} tokens, show decode`);
         trace.insertBefore(g, caret);
         g.append(chip('sp'));
         scrollDown();
@@ -210,6 +220,82 @@
     setTimeout(() => { f.style.opacity = '0'; }, 380);
     setTimeout(() => f.remove(), 1200);
   }
+
+  // ---------- click a token span: pause and replay its decode ----------
+  const kindName = (k) => (k.startsWith('inst') ? 'instance' : k);
+  const DEC_LABEL = { depth: 'Depth decoder', inst: 'SAM 3 decoder' };
+  const pop = document.createElement('div');
+  pop.className = 'tok-pop';
+  pop.setAttribute('role', 'status');
+  root.append(pop);
+  let focused = null;
+  let focusTimer = 0;
+
+  function setPaused(v) {
+    paused = v;
+    playBtn.setAttribute('aria-pressed', String(paused));
+    playBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+  }
+
+  function clearFocus() {
+    clearTimeout(focusTimer);
+    if (focused) focused.classList.remove('focus');
+    focused = null;
+    pop.classList.remove('on');
+    root.querySelectorAll('.dec-out.focus').forEach((o) => o.classList.remove('focus'));
+    root.querySelectorAll('.dec-box.busy').forEach((b) => b.classList.remove('busy'));
+    instLayers.forEach((l) => l.classList.remove('dimmed'));
+  }
+
+  function focusSpan(g) {
+    clearFocus();
+    setPaused(true);
+    focused = g;
+    g.classList.add('focus');
+    const kindKey = g.dataset.kind;
+    const decName = g.dataset.dec;
+    const idx = Number(g.dataset.idx);
+    pop.innerHTML = '';
+    const t = document.createElement('strong');
+    t.textContent = `${kindName(kindKey)} · ${g.dataset.n} tokens`;
+    const d = document.createElement('span');
+    d.textContent = decName ? `→ ${DEC_LABEL[decName]}` : 'no decode shown here';
+    pop.append(t, d);
+    // place the label above the span (below it if there is no room)
+    const r0 = root.getBoundingClientRect();
+    const a = g.getBoundingClientRect();
+    pop.classList.add('on');
+    const left = Math.min(Math.max(8, a.left - r0.left + a.width / 2 - pop.offsetWidth / 2), root.clientWidth - pop.offsetWidth - 8);
+    let top = a.top - r0.top - pop.offsetHeight - 8;
+    if (a.top - pop.offsetHeight - 8 < trace.getBoundingClientRect().top - 40) top = a.bottom - r0.top + 8;
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    if (!decName) return;
+    fly(g, dec[decName].querySelector('.dec-box'));
+    focusTimer = setTimeout(() => {
+      const box = dec[decName].querySelector('.dec-box');
+      const out = dec[decName].querySelector('.dec-out');
+      box.classList.add('busy');
+      setTimeout(() => box.classList.remove('busy'), 420);
+      out.classList.add('on', 'focus');
+      if (decName === 'inst') {
+        instLayers.forEach((l, j) => {
+          if (j === idx - 1) l.classList.add('on');
+          l.classList.toggle('dimmed', j !== idx - 1);
+        });
+      }
+    }, 600);
+  }
+
+  trace.addEventListener('click', (e) => {
+    const g = e.target.closest('.tok-group');
+    if (g && trace.contains(g)) focusSpan(g);
+    else if (focused) { clearFocus(); setPaused(false); }
+  });
+  trace.addEventListener('keydown', (e) => {
+    const g = e.target.closest && e.target.closest('.tok-group');
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); focusSpan(g); }
+  });
 
   // Static rendering of a whole scene's trace (used for measuring).
   function renderStatic(box, sc, tail) {
@@ -273,6 +359,7 @@
   }
 
   function clearScene(sc) {
+    clearFocus();
     root.querySelectorAll('.flyer').forEach((f) => f.remove());
     img.src = sc.img;
     kind.textContent = sc.kind;
@@ -356,9 +443,8 @@
   });
 
   playBtn.addEventListener('click', () => {
-    paused = !paused;
-    playBtn.setAttribute('aria-pressed', String(paused));
-    playBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    if (paused) clearFocus();
+    setPaused(!paused);
   });
 
   if ('IntersectionObserver' in window) {

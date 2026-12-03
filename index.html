@@ -103,8 +103,40 @@
         <span class="lg"><span class="tok gdepth"></span>gdepth</span>
         <span class="lg"><span class="tok inst1"></span><span class="tok inst2"></span><span class="tok inst3"></span>instance</span>
         <span class="lg"><span class="tok sp"></span>start / end</span>
+        <span class="demo-hint">Click any visual token span to pause and see its decode.</span>
       </div>
     </div>
+  </section>
+
+  <section class="container section" id="abstract">
+    <h2 class="section-title reveal">Abstract</h2>
+    <p class="abstract reveal">
+      Textual chain-of-thought (CoT) helps language models solve complex problems through intermediate reasoning steps expressed in words, but visual details such as depth and object boundaries are difficult to describe precisely in text.
+      Latent visual CoT can encode these details in continuous visual tokens, though gains in perception can come at the cost of analytical reasoning.
+      We introduce Chain-of-Multimodal-Thought (CoMT), which interleaves free-form text with continuous visual thoughts to improve perceptual reasoning while preserving the analytical strengths of textual CoT.
+      The model begins with a visual summary of the scene and generates object-level visual latents as it refers to individual objects in the text.
+      During supervised warm-up, we distill knowledge from three frozen vision experts into these latents. DINOv2 and Depth Anything V2 supervise scene semantics and depth, respectively, while SAM&nbsp;3 provides instance-level supervision for localizing individual objects.
+      To encourage the model to use its visual latents, we block direct attention from text tokens to image patches on a random subset of warm-up examples.
+      We then post-train CoMT with reinforcement learning (RL). The sequence-level reward includes depth and object-grounding terms only for correctly answered natural-image questions, while on-policy distillation from a text-only teacher guides the textual reasoning steps on math and chart questions.
+      Across 16 multimodal benchmarks, CoMT outperforms CoVT-4B by 4.8 points on average.
+      Compared with Vero, a text-only RL baseline trained from the same base model on the same RL data, CoMT improves average accuracy on perception-centric benchmarks by 2.0 points and maintains comparable average scores on text reasoning-centric benchmarks.
+    </p>
+  </section>
+
+  <section class="container section" id="method">
+    <h2 class="section-title reveal">Method</h2>
+    <figure class="paper-figure reveal">
+      <div class="figure-frame">
+        <img src="static/images/method.png" alt="Two-stage training of CoMT: an SFT warm-up that supervises each visual token group against a frozen vision expert, then reinforcement learning with a token-level advantage, on-policy distillation and a sequence-level reward." loading="lazy">
+      </div>
+      <figcaption>
+        <strong>Two-stage training of CoMT for interleaved visual and textual reasoning.</strong>
+        <strong>Top:</strong> supervised fine-tuning warm-up stage. Each group of visual tokens is decoded and supervised against targets from a frozen vision expert, while text tokens are trained with the cross-entropy loss. At inference, CoMT reasons directly with its visual latents, and decoding is optional.
+        <strong>Bottom:</strong> reinforcement learning on a multimodal sequence.
+        The purple bracket marks an instance-level visual token group with visual tokens between its start and end tokens. The normalized quality score of the group adjusts the advantage at its start token. On math and chart questions, on-policy distillation guides the text tokens in the model's sampled response.
+        The green bracket marks the full sequence. Its reward combines answer correctness and visual grounding, with a penalty for invalid visual token groups. Depth and instance rewards apply only to correctly answered natural-image questions.
+      </figcaption>
+    </figure>
   </section>
 </main>
 
