@@ -125,23 +125,94 @@
 
   <section class="container section" id="method">
     <h2 class="section-title reveal">Method</h2>
-    <figure class="paper-figure reveal">
+    <!-- Training overview as a schematic animation (static/js/method.js). Plays once scrolled into view. -->
+    <div class="mth reveal" aria-label="Animated overview of how CoMT is trained">
+      <div class="mth-stage">
+        <div class="mth-grid">
+          <div class="mth-input">
+            <figure class="mth-img"><img src="static/images/method/train.png" alt="A steam locomotive on a track in a forested valley"></figure>
+            <p class="mth-q">How many trains are in the image?</p>
+          </div>
+
+          <div class="mth-main">
+            <div class="side teachers">
+              <p class="side-label"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>Frozen teachers</p>
+              <div class="mod tch" data-k="gdino">DINOv2</div>
+              <div class="mod tch" data-k="gdepth">Depth Anything V2</div>
+              <div class="mod tch" data-k="inst">SAM 3</div>
+            </div>
+
+            <div class="side heads">
+              <p class="side-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.2 4.8 5.6 4.8 10.4A4.8 4.8 0 0112 18a4.8 4.8 0 01-4.8-5.1c0-2 1-3.4 2.1-4.6.2 1.6 1 2.6 2.1 3 0-3.2-.6-5.8.6-8.8z" fill="currentColor"/></svg>Trained heads</p>
+              <div class="hrow" data-k="gdino">
+                <span class="tag"><span class="tok gdino"></span>gdino</span>
+                <div class="mod proj" data-k="gdino">projection</div>
+              </div>
+              <div class="hrow" data-k="gdepth">
+                <span class="tag"><span class="tok gdepth"></span>gdepth</span>
+                <div class="mod proj" data-k="gdepth">projection</div>
+              </div>
+              <div class="hrow" data-k="inst">
+                <span class="tag"><span class="tok inst1"></span>instance</span>
+                <div class="mod proj" data-k="inst">projection</div>
+                <span class="arr" aria-hidden="true"></span>
+                <div class="mod dec" data-k="inst">SAM 3 decoder</div>
+              </div>
+            </div>
+
+            <div class="lossrow">
+              <div class="lossbox">
+                <p class="lb-name">Loss</p>
+                <div class="lb-slots">
+                  <figure class="lb-slot gt"><div class="lb-img"><img alt=""></div><figcaption>Ground truth</figcaption></figure>
+                  <span class="lb-vs" aria-hidden="true">vs</span>
+                  <figure class="lb-slot pred"><div class="lb-img"><img alt=""></div><figcaption>Decoded</figcaption></figure>
+                </div>
+              </div>
+              <div class="tally" aria-label="Losses so far"></div>
+            </div>
+
+            <div class="mth-stream" aria-hidden="true"></div>
+            <div class="mth-vlm">Vision-language model</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="mth-step" aria-live="polite"><span class="mth-step-n"></span><span class="mth-step-t"></span></p>
+
+      <div class="timeline">
+        <button class="tl-play" type="button" aria-label="Pause animation" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6c0 .5.5.8.9.5l7-4.8a.6.6 0 000-1L5.9 2.7c-.4-.3-.9 0-.9.5z"/></svg>
+        </button>
+        <div class="tl-scenes" role="tablist">
+          <button class="tl-scene" type="button" role="tab" aria-selected="true">1&nbsp; SFT warm-up</button>
+          <button class="tl-scene" type="button" role="tab" aria-selected="false" disabled>2&nbsp; RL</button>
+        </div>
+        <div class="tl-bar"><div class="tl-fill"></div><div class="tl-ticks"></div></div>
+      </div>
+
+      <div class="demo-legend">
+        <span class="lg"><span class="tok tx"></span><span class="term-text">Text token</span></span>
+        <span class="lg"><span class="tok gdino"></span>gdino</span>
+        <span class="lg"><span class="tok gdepth"></span>gdepth</span>
+        <span class="lg"><span class="tok inst1"></span>instance</span>
+        <span class="lg"><span class="tok sp"></span>start / end</span>
+      </div>
+    </div>
+
+    <details class="mth-paper reveal">
+      <summary>View the figure from the paper</summary>
       <div class="figure-frame">
         <img src="static/images/method.png" alt="Two-stage training of CoMT: an SFT warm-up that supervises each visual token group against a frozen vision expert, then reinforcement learning with a token-level advantage, on-policy distillation and a sequence-level reward." loading="lazy">
       </div>
-      <figcaption>
-        <strong>Two-stage training of CoMT for interleaved visual and textual reasoning.</strong>
-        <strong>Top:</strong> supervised fine-tuning warm-up stage. Each group of visual tokens is decoded and supervised against targets from a frozen vision expert, while text tokens are trained with the cross-entropy loss. At inference, CoMT reasons directly with its visual latents, and decoding is optional.
-        <strong>Bottom:</strong> reinforcement learning on a multimodal sequence.
-        The purple bracket marks an instance-level visual token group with visual tokens between its start and end tokens. The normalized quality score of the group adjusts the advantage at its start token. On math and chart questions, on-policy distillation guides the text tokens in the model's sampled response.
-        The green bracket marks the full sequence. Its reward combines answer correctness and visual grounding, with a penalty for invalid visual token groups. Depth and instance rewards apply only to correctly answered natural-image questions.
-      </figcaption>
-    </figure>
+    </details>
   </section>
 </main>
 
 <script src="static/js/main.js"></script>
 <script src="static/js/demo_traces.js"></script>
 <script src="static/js/demo.js"></script>
+<script src="static/js/method.js"></script>
 </body>
 </html>
