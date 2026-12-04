@@ -43,6 +43,7 @@
   font-variant-numeric: tabular-nums;
 }
 .res .k-hint { color: var(--note); }
+.res .k-hint-touch { display: none; }
 .res .k-best b { color: var(--ink); }
 .res .k-best u { color: var(--ink); text-underline-offset: 2px; }
 
@@ -286,11 +287,57 @@
   .res-scroll { padding: 4px 8px 10px; }
   .res-name { font-size: 12.5px; padding-right: 8px; }
   .res-name .tag { display: none; }
+  .res .k-hint-mouse { display: none; }
+  .res .k-hint-touch { display: inline; }
+  .res-row.is-ref .res-name span::after { content: " (ref.)"; font-weight: 500; color: var(--note); }
   .res-row.is-base .res-name span::after { content: " (base)"; font-weight: 500; color: var(--note); }
   .res-name.indent { padding-left: 10px; }
   .res .cell { height: 30px; font-size: 12px; }
   .res-caption { font-size: 14px; }
 }
+/* ---------- transposed table on narrow screens ---------- */
+.res table.t { min-width: 0; }
+.res table.t .res-heads th { vertical-align: bottom; }
+.res table.t .mcol {
+  height: auto;
+  padding: 4px 0 8px;
+  text-align: center;
+  font: 600 12.5px/1.2 var(--sans);
+  color: var(--author);
+  white-space: nowrap;
+}
+.res table.t .mcol.ours span {
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 -0.42em 0 rgba(232, 177, 12, 0.35);
+}
+.res table.t .mcol.is-ref { font-weight: 500; color: var(--note); }
+.res table.t .mcol.hl-row span { color: var(--ink); }
+.res table.t .res-corner { padding: 0 6px 8px 2px; font-size: 11px; }
+.res table.t .res-name {
+  padding: 0 8px 0 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.res table.t .res-brow.hl-col .res-name { color: var(--ink); }
+.res table.t .res-family td { padding: 12px 2px 4px; }
+.res table.t .cell {
+  min-width: 43px;
+  height: 32px;
+  font-size: 12.5px;
+}
+.res table.t .cell.ours { box-shadow: inset 0 0 0 1.5px rgba(232, 177, 12, 0.7); }
+.res table.t .cell.ours.hl-cell { box-shadow: 0 0 0 1.5px var(--ink), 0 6px 16px rgba(24, 35, 47, 0.16); }
+
+@media (max-width: 380px) {
+  .res-scroll { padding-left: 4px; padding-right: 4px; }
+  .res table.t { border-spacing: 1px; }
+  .res table.t .cell { min-width: 39px; font-size: 11.5px; padding: 0 1px; }
+  .res table.t .res-name { font-size: 11.5px; padding-right: 4px; }
+  .res table.t .mcol { font-size: 11.5px; }
+  .res table.t .sp { width: 4px; min-width: 4px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .res .cell { transition: none; }
 }

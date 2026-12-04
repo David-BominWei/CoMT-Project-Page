@@ -31,15 +31,15 @@
 
   // base: id of the model the row was trained from. A row without a base is a reference.
   const ROWS = [
-    { id: 'q3t', name: 'Qwen3-VL-4B-Thinking', isRef: true,
+    { id: 'q3t', name: 'Qwen3-VL-4B-Thinking', short: 'Think.', isRef: true,
       v: [78.4, 92.8, 29.0, 63.8, 71.4, 75.4, 68.6, 68.3, 44.6, 67.7, 74.2, 66.6, 76.2, 49.8, 84.2, 69.3, 66.7, 69.2, 67.5] },
-    { id: 'q3i', name: 'Qwen3-VL-4B-Instruct', isBase: true,
+    { id: 'q3i', name: 'Qwen3-VL-4B-Instruct', short: 'Base', isBase: true,
       v: [77.5, 91.6, 30.3, 66.4, 72.0, 71.2, 71.8, 72.3, 46.3, 65.5, 71.0, 61.6, 73.3, 41.7, 79.2, 67.9, 66.9, 64.7, 66.2] },
-    { id: 'covt4', name: '+ CoVT-4B', base: 'q3i', indent: true,
+    { id: 'covt4', name: '+ CoVT-4B', short: 'CoVT', base: 'q3i', indent: true,
       v: [77.9, 88.8, 23.7, 62.2, 75.2, 78.0, 72.4, 68.0, 50.8, 67.0, 72.8, 55.3, 74.7, 42.4, 81.7, 66.6, 67.0, 64.1, 66.1] },
-    { id: 'vero', name: '+ Vero', base: 'q3i', indent: true,
+    { id: 'vero', name: '+ Vero', short: 'Vero', base: 'q3i', indent: true,
       v: [80.9, 92.6, 30.2, 68.3, 73.5, 77.5, 73.5, 76.8, 49.3, 67.6, 73.5, 65.3, 78.7, 50.7, 85.7, 69.8, 69.4, 70.0, 69.6] },
-    { id: 'comt', name: '+ CoMT (SFT + RL)', base: 'q3i', indent: true, ours: true,
+    { id: 'comt', name: '+ CoMT (SFT + RL)', short: 'CoMT', base: 'q3i', indent: true, ours: true,
       v: [82.8, 92.9, 29.8, 66.5, 72.0, 80.6, 82.5, 78.9, 56.9, 68.8, 74.2, 65.7, 77.6, 49.9, 85.0, 70.7, 71.4, 69.8, 70.9] },
   ];
   const byId = Object.fromEntries(ROWS.map((r) => [r.id, r]));
@@ -76,16 +76,85 @@
     return e;
   };
 
-  // On narrow screens the averages come first, next to the model names.
-  function columnOrder() {
-    const idx = COLS.map((_, j) => j);
-    const groups = narrow.matches ? ['A', 'P', 'R'] : ['P', 'R', 'A'];
-    return groups.map((g) => idx.filter((j) => COLS[j][2] === g));
+  const idxOf = (g) => COLS.map((_, j) => j).filter((j) => COLS[j][2] === g);
+
+  function makeCell(r, j) {
+    const val = r.v[j];
+    const d = delta(r, j);
+    const td = document.createElement('td');
+    td.className = 'cell' + (val === rank[j].best ? ' best' : val === rank[j].second ? ' second' : '') +
+      (r.ours ? ' ours' : '');
+    td.tabIndex = 0;
+    td.dataset.row = r.id;
+    td.dataset.col = j;
+    td.style.setProperty('--bg', shade(d));
+    td.setAttribute('aria-label', `${r.name.replace(/^\+\s*/, '')}, ${COLS[j][1]}: ${fmt(val)}` +
+      (d === null ? '' : `, ${fmtD(d)} versus ${byId[r.base].name}`));
+    td.innerHTML = `<span class="v-score">${fmt(val)}</span>` +
+      `<span class="v-delta">${d === null ? fmt(val) : fmtD(d)}</span>`;
+    return td;
+  }
+
+  // Narrow screens: benchmarks as rows and models as columns, so nothing scrolls sideways.
+  // The base model and the three models trained from it come first, the reference last.
+  function buildTransposed() {
+    table.textContent = '';
+    table.classList.add('t');
+    const order = ['q3i', 'covt4', 'vero', 'comt', 'q3t'].map((id) => byId[id]);
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    hr.className = 'res-heads';
+    const corner = document.createElement('th');
+    corner.className = 'res-corner';
+    corner.textContent = 'Benchmark';
+    hr.appendChild(corner);
+    order.forEach((r) => {
+      if (r.isRef) hr.appendChild(spacer('th'));
+      const th = document.createElement('th');
+      th.className = 'mcol' + (r.ours ? ' ours' : '') + (r.isRef ? ' is-ref' : '');
+      th.dataset.row = r.id;
+      th.title = r.name.replace(/^\+\s*/, '') + (r.isBase ? ' (base model)' : r.isRef ? ' (reference)' : '');
+      th.innerHTML = `<span>${r.short}</span>`;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+
+    const tbody = document.createElement('tbody');
+    ['A', 'P', 'R'].forEach((g) => {
+      const gr = document.createElement('tr');
+      gr.className = 'res-family';
+      const gt = document.createElement('td');
+      gt.colSpan = order.length + 2;
+      gt.textContent = GROUP_LABEL[g];
+      gr.appendChild(gt);
+      tbody.appendChild(gr);
+      idxOf(g).forEach((j) => {
+        const tr = document.createElement('tr');
+        tr.className = 'res-brow';
+        tr.dataset.col = j;
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.className = 'res-name';
+        th.title = COLS[j][1];
+        th.innerHTML = `<span>${COLS[j][0]}</span>`;
+        tr.appendChild(th);
+        order.forEach((r) => {
+          if (r.isRef) tr.appendChild(spacer('td'));
+          tr.appendChild(makeCell(r, j));
+        });
+        tbody.appendChild(tr);
+      });
+    });
+    table.append(thead, tbody);
+    pinned = null;
+    mark(null);
   }
 
   function build() {
+    if (narrow.matches) { buildTransposed(); return; }
     table.textContent = '';
-    const groups = columnOrder();
+    table.classList.remove('t');
+    const groups = ['P', 'R', 'A'].map(idxOf);
     const thead = document.createElement('thead');
     const gRow = document.createElement('tr');
     gRow.className = 'res-groups';
@@ -129,21 +198,7 @@
         (r.isBase ? '<em class="tag">base</em>' : r.isRef ? '<em class="tag">reference</em>' : '');
       tr.appendChild(name);
       groups.forEach((cols, gi) => {
-        cols.forEach((j) => {
-          const val = r.v[j];
-          const d = delta(r, j);
-          const td = document.createElement('td');
-          td.className = 'cell' + (val === rank[j].best ? ' best' : val === rank[j].second ? ' second' : '');
-          td.tabIndex = 0;
-          td.dataset.row = r.id;
-          td.dataset.col = j;
-          td.style.setProperty('--bg', shade(d));
-          td.setAttribute('aria-label', `${r.name.replace(/^\+\s*/, '')}, ${COLS[j][1]}: ${fmt(val)}` +
-            (d === null ? '' : `, ${fmtD(d)} versus ${byId[r.base].name}`));
-          td.innerHTML = `<span class="v-score">${fmt(val)}</span>` +
-            `<span class="v-delta">${d === null ? fmt(val) : fmtD(d)}</span>`;
-          tr.appendChild(td);
-        });
+        cols.forEach((j) => tr.appendChild(makeCell(r, j)));
         if (gi < groups.length - 1) tr.appendChild(spacer('td'));
       });
       tbody.appendChild(tr);
@@ -181,7 +236,7 @@
     if (!td) { root.classList.remove('hovering'); card.classList.remove('on'); return; }
     const { row, col } = td.dataset;
     root.classList.add('hovering');
-    root.querySelectorAll(`tr[data-row="${row}"]`).forEach((e) => e.classList.add('hl-row'));
+    root.querySelectorAll(`[data-row="${row}"]`).forEach((e) => e.classList.add('hl-row'));
     root.querySelectorAll(`[data-col="${col}"]`).forEach((e) => e.classList.add('hl-col'));
     td.classList.add('hl-cell');
     if (pinned && pinned.row === row && pinned.col === col) td.classList.add('pinned');
