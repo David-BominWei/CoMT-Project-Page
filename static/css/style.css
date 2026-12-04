@@ -1424,3 +1424,4 @@ img.mth-fly { object-fit: cover; border: 1.5px solid var(--ink); border-radius: 
   .mth .tl-seg .long { display: none; }
   .mth .tl-seg .short { display: inline; margin-left: 2px; }
 }
+.mth-pop .pop-why { padding-top: 6px; border-top: 1px solid var(--panel-line); color: var(--ink); }

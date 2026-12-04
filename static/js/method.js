@@ -342,6 +342,8 @@
     d.chain.forEach((it) => {
       if (it[0] !== 'grp') return;
       const k = it[1];
+      // a repeated object earns nothing and shows no outline: the penalty covers it
+      if (it[5]) { g++; return; }
       const [base, bonus] = REW[k];
       let v;
       if (k === 'gdino') v = base + (d.ok ? bonus * it[4] : 0);
@@ -810,6 +812,7 @@
     const stage = scene === 'sft' ? d.sft : d.rl;
     pop.innerHTML = `<p class="pop-t">${d.title}</p><p>${d.what}</p>` +
       (stage ? `<p>${stage}</p>` : '') +
+      (key === 'R' ? whyReward(target) : '') +
       // the warm-up is already shown by then, so only the warm-up looks ahead to RL
       (scene === 'sft' && d.rl ? `<p class="pop-other">RL: ${d.rl}</p>` : '');
     pop.hidden = false;
@@ -823,6 +826,19 @@
     if (y + h > root.clientHeight - 8) y = r.top - r0.top - h - 8;
     pop.style.left = x + 'px';
     pop.style.top = y + 'px';
+  }
+  // For a rollout's reward bar: why some of its segments are white or hatched.
+  function whyReward(bar) {
+    const row = bar.closest('.roll');
+    if (!row || !ROLLS[+row.dataset.i]) return '';
+    const items = rewardItems(+row.dataset.i);
+    const out = [];
+    if (!ROLLS[+row.dataset.i].ok) {
+      out.push('This rollout answers wrong. The answer earns nothing, and so do its gdepth and instance groups, because those rewards need a correct answer. Their segments stay white as outlines. Its gdino tokens keep only the small reward for being emitted.');
+    } else if (ROLLS[+row.dataset.i].chain.some((it) => it[5])) {
+      out.push('Its second instance group repeats an object it has already located. That group earns nothing. The hatched part is the penalty for the repeat. It is taken off the end of the bar.');
+    }
+    return out.map((t) => `<p class="pop-why">${t}</p>`).join('');
   }
   // which detail a click asks for
   function infoKey(el) {

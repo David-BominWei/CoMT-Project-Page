@@ -122,6 +122,7 @@
   color: var(--aff);
   font: 600 13px/1.2 var(--sans);
   cursor: pointer;
+  white-space: nowrap;
   transition: opacity 0.15s, border-color 0.15s, color 0.15s;
 }
 .abl-key svg { width: 26px; height: 12px; }
@@ -210,7 +211,7 @@
 .abl-tip[hidden] { display: none; }
 .abl-tip.left { transform: translateX(-100%); margin-left: -12px; }
 .abl-tip b { color: #fff; font-weight: 700; margin-bottom: 2px; }
-.abl-tip span { display: flex; align-items: center; gap: 7px; }
+.abl-tip span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
 .abl-tip span.ours { color: #fff; font-weight: 700; }
 .abl-tip i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
 .abl-tip em { margin-left: auto; padding-left: 12px; font-style: normal; font-variant-numeric: tabular-nums; }
@@ -232,7 +233,7 @@
 
 @media (max-width: 760px) {
   .abl-charts { grid-template-columns: 1fr; }
-  .abl-tip { top: 30px; min-width: 0; width: 170px; padding: 7px 9px; font-size: 11.5px; gap: 1px; }
+  .abl-tip { top: 30px; min-width: 0; width: max-content; padding: 7px 9px; font-size: 11.5px; gap: 1px; }
   .abl-tip em { padding-left: 8px; }
   .abl-panel .tick { font-size: 14px; }
   .abl-panel .axis { font-size: 14px; }
