@@ -1225,7 +1225,11 @@ sup {
 .mth-pop b { color: var(--ink); }
 .mth-pop .pop-other { font-size: 12px; color: var(--aff); }
 .mth-pop sub { font-size: 0.72em; }
-.mth-stage { position: relative; }
+.mth-stage { position: relative; transition: height 460ms cubic-bezier(0.4, 0, 0.2, 1); }
+.mth-stage.sizing { overflow: hidden; }
+/* the scene change: the stage's content fades out and back in */
+.mth-stage > * { transition: opacity 320ms ease; }
+.mth-stage.swapping > * { opacity: 0; }
 /* room above the stage for the badge */
 .mth { padding-top: 56px; }
 /* top-right badge: the parts can be clicked */

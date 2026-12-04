@@ -752,13 +752,13 @@
       title: 'gdepth tokens',
       what: 'Pixel-level relative depth of the scene.',
       sft: 'A projection head decodes them with Depth Anything V2 into a depth map. Their loss compares it with the Depth Anything V2 depth.',
-      rl: `${SUB('gdepth')} pays for emitting them, with a bonus for how well the decoded depth matches Depth Anything V2. It is paid only on natural images with a correct answer.`,
+      rl: `${SUB('gdepth')} pays for emitting them, with a bonus for how well the decoded depth matches Depth Anything V2.`,
     },
     inst: {
       title: 'instance tokens',
       what: 'The position, shape and semantic features of one object in the reasoning.',
       sft: 'A projection head turns them into a mask prompt for the SAM 3 decoder. Their loss compares the mask with the SAM 3 mask of the same object.',
-      rl: `${SUB('instance')} pays for instance tokens that locate the objects in the question, with a bonus for mask quality. It is paid only on natural images with a correct answer. Tokens on a missing or repeated object are penalized.`,
+      rl: `${SUB('instance')} pays for instance tokens that locate the objects in the question, with a bonus for mask quality. Tokens on a missing or repeated object are penalized.`,
     },
     text: {
       title: 'Text tokens',
@@ -769,7 +769,7 @@
     start: {
       title: 'Start token',
       what: 'The special token that opens a visual token group. This is where CoMT decides to emit visual tokens.',
-      rl: 'The token-level advantage is added here: A<sub>start</sub> \u2190 A<sub>start</sub> + \u03b2 clip(<span class="qt">q</span>, \u22121, 1) with \u03b2 = 0.5.',
+      rl: 'The token-level advantage of its group is added to this token.',
     },
     teach: { title: 'Frozen teachers', what: 'Pretrained vision experts that give the perceptual targets: DINOv2 features, Depth Anything V2 depth and SAM 3 masks. They are not trained.' },
     heads: { title: 'Trained heads', what: 'One lightweight head per visual token family. It maps the token hidden states to the teacher’s feature or prompt space. The heads are only needed for training.' },
@@ -779,7 +779,8 @@
     sum: { title: 'Sequence-level reward', what: 'One reward per rollout. It scores the answer and the quality of the visual tokens.' },
     pen: { title: SUB('penalty'), what: 'Penalizes instance tokens that refer to a missing object or repeat an object mentioned before.' },
     quality: { title: 'Quality score', what: 'The Stage 1 heads decode a visual token group during the rollout. Its quality q is scored against the teacher. The scores feed the visual rewards. They are also normalized across the rollouts of the same prompt for the token-level advantage.' },
-    opd: { title: 'On-policy distillation', what: 'The teacher is trained with RL from the same base model on the same data, without visual tokens. On math and chart questions, a KL loss pulls CoMT’s text-token distribution toward it on CoMT’s own rollouts.' },
+    opd: { title: 'On-policy distillation', what: 'The teacher is trained with RL from the same base model on the same data, without visual tokens. A KL loss pulls CoMT’s text-token distribution toward it on CoMT’s own rollouts.' },
+    tadv: { title: 'Token-level advantage', what: 'Each group’s quality score is normalized across the rollouts of the same prompt. A well-decoded group raises the chance of opening a group at that point, and a poor one lowers it. The rest of the rollout keeps the shared advantage.' },
     R: { title: 'R', what: 'The sequence-level reward of this rollout. Each segment is one term: the answer, then one per visual token group.' },
     A: { title: 'A', what: 'The advantage: this rollout’s reward compared with the other rollouts of the same question. Every token in the rollout shares it.' },
   };
@@ -804,8 +805,9 @@
     target.classList.add('picked');
     const stage = scene === 'sft' ? d.sft : d.rl;
     pop.innerHTML = `<p class="pop-t">${d.title}</p><p>${d.what}</p>` +
-      (stage ? `<p><b>${scene === 'sft' ? 'Warm-up' : 'RL'}.</b> ${stage}</p>` : '') +
-      (d.sft && d.rl ? `<p class="pop-other">${scene === 'sft' ? 'RL' : 'Warm-up'}: ${scene === 'sft' ? d.rl : d.sft}</p>` : '');
+      (stage ? `<p>${stage}</p>` : '') +
+      // the warm-up is already shown by then, so only the warm-up looks ahead to RL
+      (scene === 'sft' && d.rl ? `<p class="pop-other">RL: ${d.rl}</p>` : '');
     pop.hidden = false;
     const r0 = root.getBoundingClientRect();
     const r = target.getBoundingClientRect();
@@ -829,7 +831,7 @@
     if (run) return ['text', run];
     const eq = el.closest('.eqt');
     if (eq) return [eq.dataset.r, eq];
-    const map = [['.lb-t', 'start'], ['.teachers', 'teach'], ['.heads', 'heads'], ['.lb-sft', 'loss'], ['.lb-q', 'quality'], ['.opd', 'opd'], ['.rvlm', 'vlm'], ['.mth-vlm', 'vlm']];
+    const map = [['.lb-t', 'tadv'], ['.teachers', 'teach'], ['.heads', 'heads'], ['.lb-sft', 'loss'], ['.lb-q', 'quality'], ['.opd', 'opd'], ['.rvlm', 'vlm'], ['.mth-vlm', 'vlm']];
     for (const [sel, key] of map) { const e = el.closest(sel); if (e) return [key, e]; }
     const head = el.closest('.rhead span');
     if (head && /^[RA]$/.test(head.textContent)) return [head.textContent, head];
@@ -892,8 +894,9 @@
     play(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * total);
   });
   sceneBtns.forEach((b) => b.addEventListener('click', () => {
+    const changed = b.dataset.scene !== scene;
     scene = b.dataset.scene;
-    if (reduce) showStill(); else play(0);
+    if (reduce) showStill(); else play(0, changed);
   }));
 
   function setPaused(v) {
@@ -925,11 +928,40 @@
   }
 
   // Play the current scene from time `at` (ms). Then play the other scene, and so on.
-  async function play(at) {
+  // Between scenes the stage fades out, takes the new scene's height, and fades back in.
+  const stageEl = $('.mth-stage');
+  const pauseMs = (ms, myGen) => new Promise((res) => setTimeout(() => res(myGen === gen), ms));
+  async function changeScene(myGen) {
+    const h0 = stageEl.offsetHeight;
+    stageEl.style.height = h0 + 'px';
+    stageEl.classList.add('swapping', 'sizing');
+    if (!(await pauseMs(320, myGen))) return false;
+    reset();
+    stageEl.style.height = '';
+    const h1 = stageEl.offsetHeight;
+    stageEl.style.height = h0 + 'px';
+    void stageEl.offsetHeight;
+    stageEl.style.height = h1 + 'px';
+    stageEl.classList.remove('swapping');
+    const ok = await pauseMs(460, myGen);
+    stageEl.style.height = '';
+    stageEl.classList.remove('sizing');
+    return ok;
+  }
+  function stopSwap() {
+    stageEl.classList.remove('swapping', 'sizing');
+    stageEl.style.height = '';
+  }
+
+  async function play(at, fade = false) {
     started = true;
     const myGen = ++gen;
     let start = at || 0;
     for (;;) {
+      if (fade && !reduce) {
+        if (!(await changeScene(myGen))) return;
+      } else stopSwap();
+      fade = true;
       reset();
       const ops = build();
       total = ops.reduce((s, o) => s + o.ms, 0);
