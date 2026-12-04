@@ -66,7 +66,7 @@
   const table = root.querySelector('table');
   const card = root.querySelector('.res-card');
   const wrap = root.querySelector('.res-scroll');
-  const narrow = window.matchMedia('(max-width: 760px)');
+  const narrow = window.matchMedia('(max-width: 1000px)');
   let pinned = null; // { row, col }
 
   const spacer = (tag) => {
@@ -195,7 +195,7 @@
       name.scope = 'row';
       name.className = 'res-name' + (r.indent ? ' indent' : '');
       name.innerHTML = `<span>${r.name}</span>` +
-        (r.isBase ? '<em class="tag">base</em>' : r.isRef ? '<em class="tag">reference</em>' : '');
+        (r.isBase ? '<em class="tag">base</em>' : '');
       tr.appendChild(name);
       groups.forEach((cols, gi) => {
         cols.forEach((j) => tr.appendChild(makeCell(r, j)));

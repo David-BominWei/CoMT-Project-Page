@@ -44,7 +44,7 @@ body.scrolled .sec-nav {
 .sec-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 
 /* anchor jumps should not hide headings under the fixed bars */
-#demo, #abstract, #method, #results, #bibtex { scroll-margin-top: 72px; }
+#demo, #method, #results, #gallery, #ablations, #bibtex { scroll-margin-top: 72px; }
 
 /* ---------- BibTeX ---------- */
 .bib {
@@ -110,3 +110,33 @@ body.scrolled .sec-nav {
   .sec-nav { display: none; }
   .bib pre { font-size: 12px; padding: 16px; }
 }
+
+/* "Scroll for details" under the demo */
+.scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 14px 18px 0;
+  color: var(--note);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: opacity 0.35s ease, color 0.15s;
+}
+.scroll-cue:hover { color: var(--ink); }
+.scroll-cue svg {
+  width: 22px;
+  height: 22px;
+  animation: cue-bob 1.8s ease-in-out infinite;
+}
+@keyframes cue-bob {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+body.scrolled .scroll-cue { opacity: 0; pointer-events: none; }
+#method { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } }

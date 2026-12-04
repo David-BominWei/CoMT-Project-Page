@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="static/css/style.css">
   <link rel="stylesheet" href="static/css/results.css">
   <link rel="stylesheet" href="static/css/page.css">
+  <link rel="stylesheet" href="static/css/gallery.css">
+  <link rel="stylesheet" href="static/css/ablation.css">
 </head>
 <body>
 
@@ -20,9 +22,10 @@
 
 <nav class="sec-nav" aria-label="Sections">
   <a href="#demo">Demo</a>
-  <a href="#abstract">Abstract</a>
   <a href="#method">Method</a>
   <a href="#results">Results</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#ablations">Ablations</a>
   <a href="#bibtex">BibTeX</a>
 </nav>
 
@@ -118,20 +121,10 @@
     </div>
   </section>
 
-  <section class="container section" id="abstract">
-    <h2 class="section-title reveal">Abstract</h2>
-    <p class="abstract reveal">
-      Textual chain-of-thought (CoT) helps language models solve complex problems through intermediate reasoning steps expressed in words, but visual details such as depth and object boundaries are difficult to describe precisely in text.
-      Latent visual CoT can encode these details in continuous visual tokens, though gains in perception can come at the cost of analytical reasoning.
-      We introduce Chain-of-Multimodal-Thought (CoMT), which interleaves free-form text with continuous visual thoughts to improve perceptual reasoning while preserving the analytical strengths of textual CoT.
-      The model begins with a visual summary of the scene and generates object-level visual latents as it refers to individual objects in the text.
-      During supervised warm-up, we distill knowledge from three frozen vision experts into these latents. DINOv2 and Depth Anything V2 supervise scene semantics and depth, respectively, while SAM&nbsp;3 provides instance-level supervision for localizing individual objects.
-      To encourage the model to use its visual latents, we block direct attention from text tokens to image patches on a random subset of warm-up examples.
-      We then post-train CoMT with reinforcement learning (RL). The sequence-level reward includes depth and object-grounding terms only for correctly answered natural-image questions, while on-policy distillation from a text-only teacher guides the textual reasoning steps on math and chart questions.
-      Across 16 multimodal benchmarks, CoMT outperforms CoVT-4B by 4.8 points on average.
-      Compared with Vero, a text-only RL baseline trained from the same base model on the same RL data, CoMT improves average accuracy on perception-centric benchmarks by 2.0 points and maintains comparable average scores on text reasoning-centric benchmarks.
-    </p>
-  </section>
+  <a class="scroll-cue" href="#method" aria-label="Scroll down to the method">
+    <span>Scroll for details</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
 
   <section class="container section" id="method">
     <h2 class="section-title reveal">Method</h2>
@@ -301,6 +294,42 @@
     </p>
   </section>
 
+  <section class="container section" id="gallery">
+    <h2 class="section-title reveal">Gallery</h2>
+    <p class="gal-intro reveal">Full CoMT reasoning chains. Open an image, pick a question and watch CoMT reason. Click any token group to see its decode.</p>
+    <div class="gal reveal">
+      <div class="gal-filters" role="group" aria-label="Filter examples"></div>
+      <div class="gal-grid"></div>
+    </div>
+    <p class="gal-note reveal">Outputs are shown in full and unedited. Masks and depth maps are decoded from the visual tokens for visualization only.</p>
+  </section>
+
+  <section class="container section" id="ablations">
+    <h2 class="section-title reveal">Ablations</h2>
+    <div class="abl">
+      <figure class="abl-block reveal">
+        <div class="abl-tbox">
+          <table class="abl-table" aria-label="CoMT and a variant trained without visual tokens on seven benchmarks"></table>
+        </div>
+        <figcaption class="abl-cap">
+          <strong>Visual tokens matter for perception.</strong>
+          A variant trained on the same data <span class="c-slate">without visual tokens</span> keeps the reasoning-centric average.
+          It loses <span class="c-comt">2.0 points on perception-centric benchmarks</span>.
+        </figcaption>
+      </figure>
+      <figure class="abl-block reveal">
+        <div class="abl-legend" role="group" aria-label="Training variants, click to show or hide"></div>
+        <div class="abl-charts"></div>
+        <figcaption class="abl-cap">
+          <strong>Token-level RL keeps improving perception.</strong>
+          Without <span class="c-opd">on-policy distillation (OPD)</span>, reasoning-centric accuracy stays low.
+          Without the <span class="c-slate">token-level advantage</span>, perception-centric accuracy peaks at step 100 and then falls.
+          Accuracy is measured on an evaluation subset every 50 RL steps. Click a variant to hide it.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="container section" id="bibtex">
     <h2 class="section-title reveal">BibTeX</h2>
     <div class="bib reveal">
@@ -319,6 +348,52 @@
   </section>
 </main>
 
+<dialog class="gv" aria-label="CoMT example">
+  <div class="gv-panel">
+    <button class="gv-close" type="button" aria-label="Close">&times;</button>
+    <div class="gv-stage">
+      <div class="gv-left">
+        <figure class="gv-media"><img class="gv-img" src="" alt=""></figure>
+        <p class="gv-kind"></p>
+        <div class="gv-qs" role="group" aria-label="Questions about this image"></div>
+        <p class="gv-src"></p>
+      </div>
+      <div class="gv-mid">
+        <div class="gv-trace" tabindex="0" aria-label="CoMT reasoning chain"></div>
+        <p class="gv-answer"><span class="ans-tag">&lt;answer&gt;</span><span class="gv-ans-box"></span><span class="gv-ans-choice"></span><span class="gv-ans-ok" aria-label="correct"></span></p>
+      </div>
+      <div class="gv-dec">
+        <p class="dec-title">Decoders <span>(optional)</span></p>
+        <div class="gdec" data-gdec="depth">
+          <div class="dec-box">Depth decoder</div>
+          <div class="gdec-out"><img class="gv-depth" src="" alt="Depth decoded from the gdepth tokens"></div>
+        </div>
+        <div class="gdec" data-gdec="inst">
+          <div class="dec-box sam">SAM 3 decoder</div>
+          <div class="gdec-out gv-inst"></div>
+          <div class="gv-picks" aria-label="Instance decodes"></div>
+        </div>
+      </div>
+    </div>
+    <div class="gv-pop" role="status"></div>
+    <div class="gv-bar">
+      <button class="gv-prev" type="button" aria-label="Previous example"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.4 3.2 5.6 8l4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Prev</span></button>
+      <button class="gv-play" type="button" aria-label="Pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6c0 .5.5.8.9.5l7-4.8a.6.6 0 000-1L5.9 2.7c-.4-.3-.9 0-.9.5z"/></svg></button>
+      <button class="gv-replay" type="button" aria-label="Replay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.4-3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 2.6v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Replay</span></button>
+      <button class="gv-skip" type="button"><span>Show all</span></button>
+      <span class="gv-count"></span>
+      <span class="gv-legend" aria-hidden="true">
+        <span><i class="tok gdino"></i> gdino</span>
+        <span><i class="tok gdepth"></i> gdepth</span>
+        <span><i class="tok inst1"></i><i class="tok inst2"></i><i class="tok inst3"></i> instance</span>
+        <span><i class="tok point"></i> point</span>
+        <span><i class="tok sp"></i> start / end</span>
+      </span>
+      <button class="gv-next" type="button" aria-label="Next example"><span class="lbl">Next</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.6 3.2 4.8 4.8-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+</dialog>
+
 <footer class="site-footer">
   <p>This page is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
 </footer>
@@ -328,6 +403,9 @@
 <script src="static/js/demo.js"></script>
 <script src="static/js/method.js"></script>
 <script src="static/js/results.js"></script>
+<script src="static/js/gallery_data.js"></script>
+<script src="static/js/gallery.js"></script>
+<script src="static/js/ablation.js"></script>
 <script src="static/js/page.js"></script>
 </body>
 </html>

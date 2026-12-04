@@ -32,6 +32,55 @@
   window.addEventListener('resize', update);
   update();
 
+  // ---------- scroll cue: on a tall screen, keep Method below the fold and point down to it ----------
+  const cue = document.querySelector('.scroll-cue');
+  const method = document.querySelector('#method');
+  const hero = document.querySelector('.hero');
+  function placeCue() {
+    if (!cue || !method) return;
+    cue.style.paddingTop = '';
+    cue.style.paddingBottom = '';
+    hero.style.paddingTop = '';
+    // the section box, not its title: the title is offset by its reveal animation
+    const top = method.getBoundingClientRect().top + window.scrollY;
+    const extra = Math.max(0, window.innerHeight - top);
+    // padding, not margin: a margin would collapse into the demo's own bottom margin
+    // a third of the spare height above the title, the rest above the cue, so the top block sits centred
+    if (extra) {
+      const up = Math.round(extra / 3);
+      hero.style.paddingTop = parseFloat(getComputedStyle(hero).paddingTop) + up + 'px';
+      const lift = Math.min(36, extra - up);   // keep the cue a little above the bottom edge
+      cue.style.paddingTop = 14 + extra - up - lift + 'px';
+      cue.style.paddingBottom = lift + 'px';
+    }
+  }
+  window.addEventListener('load', () => { placeCue(); setTimeout(placeCue, 800); });
+  // clicking the cue glides down to Method instead of jumping
+  if (cue && method) {
+    cue.addEventListener('click', (e) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault();
+      const from = window.scrollY;
+      const to = method.getBoundingClientRect().top + from - (parseFloat(getComputedStyle(method).scrollMarginTop) || 0);
+      const dur = Math.min(1400, Math.max(700, Math.abs(to - from) * 0.9));
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const t0 = performance.now();
+      let stop = false;
+      const cancel = () => { stop = true; };
+      window.addEventListener('wheel', cancel, { once: true, passive: true });
+      window.addEventListener('touchstart', cancel, { once: true, passive: true });
+      (function step(now) {
+        if (stop) return;
+        const t = Math.min(1, (now - t0) / dur);
+        window.scrollTo(0, from + (to - from) * ease(t));
+        if (t < 1) requestAnimationFrame(step);
+        else history.replaceState(null, '', '#method');
+      })(t0);
+    });
+  }
+  window.addEventListener('resize', placeCue);
+  placeCue();
+
   // ---------- BibTeX copy ----------
   const btn = document.querySelector('.bib-copy');
   const code = document.querySelector('.bib pre');

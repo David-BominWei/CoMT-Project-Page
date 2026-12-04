@@ -276,6 +276,7 @@
 .res-caption {
   max-width: 960px;
   margin: 16px auto 0;
+  text-align: center;
   font-size: 15px;
   line-height: 1.65;
   color: var(--aff);
@@ -289,14 +290,13 @@
   .res-name .tag { display: none; }
   .res .k-hint-mouse { display: none; }
   .res .k-hint-touch { display: inline; }
-  .res-row.is-ref .res-name span::after { content: " (ref.)"; font-weight: 500; color: var(--note); }
   .res-row.is-base .res-name span::after { content: " (base)"; font-weight: 500; color: var(--note); }
   .res-name.indent { padding-left: 10px; }
   .res .cell { height: 30px; font-size: 12px; }
   .res-caption { font-size: 14px; }
 }
 /* ---------- transposed table on narrow screens ---------- */
-.res table.t { min-width: 0; }
+.res table.t { min-width: 0; max-width: 560px; margin: 0 auto; }
 .res table.t .res-heads th { vertical-align: bottom; }
 .res table.t .mcol {
   height: auto;
@@ -328,6 +328,16 @@
 }
 .res table.t .cell.ours { box-shadow: inset 0 0 0 1.5px rgba(232, 177, 12, 0.7); }
 .res table.t .cell.ours.hl-cell { box-shadow: 0 0 0 1.5px var(--ink), 0 6px 16px rgba(24, 35, 47, 0.16); }
+
+/* mid widths: compact cells so the wide table fits without scrolling */
+@media (min-width: 1001px) and (max-width: 1100px) {
+  .res-scroll { padding-right: 34px; }
+  .res table { min-width: 0; }
+  .res .cell { min-width: 33px; font-size: 12px; }
+  .res-name { font-size: 12.5px; padding-right: 8px; }
+  .res-name.indent { padding-left: 12px; }
+  .res-heads .col span { font-size: 11.5px; }
+}
 
 @media (max-width: 380px) {
   .res-scroll { padding-left: 4px; padding-right: 4px; }
