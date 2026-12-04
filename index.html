@@ -11,6 +11,7 @@
   <link rel="preload" href="static/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/svg+xml" href="static/images/logo.svg">
   <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/results.css">
 </head>
 <body>
 
@@ -257,11 +258,44 @@
       </div>
     </details>
   </section>
+
+  <section class="container section" id="results">
+    <h2 class="section-title reveal">Results</h2>
+    <div class="res reveal" data-mode="score">
+      <div class="res-bar">
+        <div class="res-key">
+          <span class="res-scale"><small>&minus;10</small><i></i><small>+10</small></span>
+          <span>Cell colour: change from the base model</span>
+          <span class="k-best"><b>Bold</b> best, <u>underline</u> second</span>
+          <span class="k-hint">Hover or tab to a cell for details. Click to pin.</span>
+        </div>
+        <div class="res-mode" role="group" aria-label="Cell values">
+          <button type="button" data-mode="score" aria-pressed="true">Score</button>
+          <button type="button" data-mode="delta" aria-pressed="false">Change from base</button>
+        </div>
+      </div>
+      <div class="res-scroll">
+        <table aria-label="Accuracy of CoMT and baseline models on 16 benchmarks"></table>
+      </div>
+      <div class="res-card" aria-hidden="true">
+        <div class="c-title"></div>
+        <div class="c-score"></div>
+        <div class="c-sub"></div>
+      </div>
+    </div>
+    <p class="res-caption reveal">
+      <strong>Accuracy on 16 perception-centric and reasoning-centric benchmarks.</strong>
+      CoVT-4B, Vero and CoMT all start from Qwen3-VL-4B-Instruct. Vero is our text-only RL baseline and uses the same RL data as CoMT.
+      CoMT improves most perception-centric benchmarks and stays on par with text-only RL on reasoning-centric ones.
+      Averages are unweighted.
+    </p>
+  </section>
 </main>
 
 <script src="static/js/main.js"></script>
 <script src="static/js/demo_traces.js"></script>
 <script src="static/js/demo.js"></script>
 <script src="static/js/method.js"></script>
+<script src="static/js/results.js"></script>
 </body>
 </html>
