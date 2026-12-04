@@ -127,6 +127,10 @@
     <h2 class="section-title reveal">Method</h2>
     <!-- Training overview as a schematic animation (static/js/method.js). Plays once scrolled into view. -->
     <div class="mth reveal" aria-label="Animated overview of how CoMT is trained">
+      <p class="mth-badge" title="Click a token group or a box to see how it is trained">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 8.4 21.5 13.9l-5.7 1.9-1.9 5.7z" fill="currentColor" stroke-width="1.6"/><path d="M7.2 2.6l.6 2.8M2.6 7.2l2.8.6M3.6 12.6l2.1-1.6M12.6 3.6l-1.6 2.1" stroke-width="1.8"/></svg>
+        Click for details
+      </p>
       <div class="mth-stage">
         <div class="mth-grid">
           <div class="mth-input">
@@ -135,6 +139,7 @@
           </div>
 
           <div class="mth-main">
+            <div class="mth-top" data-scene="sft">
             <div class="side teachers">
               <p class="side-label"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>Frozen teachers</p>
               <div class="mod tch" data-k="gdino">DINOv2</div>
@@ -161,7 +166,7 @@
             </div>
 
             <div class="lossrow">
-              <div class="lossbox">
+              <div class="lossbox lb-sft">
                 <p class="lb-name">Loss</p>
                 <div class="lb-slots">
                   <figure class="lb-slot gt"><div class="lb-img"><img alt=""></div><figcaption>Ground truth</figcaption></figure>
@@ -172,7 +177,51 @@
               <div class="tally" aria-label="Losses so far"></div>
             </div>
 
+            </div>
+            <div class="mth-top" data-scene="rl" hidden>
+              <div class="side opd">
+                <p class="side-label">On-policy distillation</p>
+                <div class="mod tchr">Text-only teacher</div>
+                <p class="side-note">Math and chart questions</p>
+              </div>
+              <div class="lossrow">
+                <div class="lossbox lb-t">
+                  <p class="lb-name">Token-level advantage</p>
+                  <div class="tq-slots">
+                    <figure class="tq-slot tq-grp"><div class="tq-in"></div><figcaption>Group</figcaption></figure>
+                    <figure class="tq-slot tq-q"><div class="tq-in"></div><figcaption class="tq-val"><span class="qt">q</span></figcaption></figure>
+                    <span class="tq-op" aria-hidden="true">→</span>
+                    <figure class="tq-slot tq-out"><div class="tq-in"></div><figcaption>A<sub>start</sub></figcaption></figure>
+                  </div>
+                  <p class="tq-f">A<sub>start</sub> ← A<sub>start</sub> + β&thinsp;clip(<span class="qt">q</span>, −1, 1)<br>β = 0.5</p>
+                </div>
+                <div class="lossbox lb-q">
+                  <p class="lb-name">Quality score <span class="lb-k"></span></p>
+                  <div class="lb-slots">
+                    <figure class="lb-slot gt"><div class="lb-img"><img alt=""></div><figcaption>Teacher</figcaption></figure>
+                    <span class="lb-vs" aria-hidden="true">vs</span>
+                    <figure class="lb-slot pred"><div class="lb-img"><img alt=""></div><figcaption>Decoded</figcaption></figure>
+                  </div>
+                </div>
+              </div>
+
+              <div class="side rewards">
+                <p class="side-label">Sequence-level reward</p>
+                <p class="eq">
+                  <span class="eqt" data-r="sum">R</span><span class="eqo">=</span>
+                  <span class="eqt" data-r="answer"><i></i>R<sub>answer</sub></span><span class="eqo">+</span>
+                  <span class="eqt" data-r="gdino"><i></i>R<sub>gdino</sub></span><span class="eqo">+</span>
+                  <span class="eqt" data-r="gdepth"><i></i>R<sub>gdepth</sub></span><span class="eqo">+</span>
+                  <span class="eqt" data-r="inst"><i></i>R<sub>instance</sub></span><span class="eqo">−</span>
+                  <span class="eqt" data-r="pen"><i></i>R<sub>penalty</sub></span>
+                </p>
+                <p class="side-note">gdepth and instance pay only for a correct answer on a natural image.</p>
+              </div>
+
+            </div>
+
             <div class="mth-stream" aria-hidden="true"></div>
+            <div class="mth-rolls"></div>
             <div class="mth-vlm">Vision-language model</div>
           </div>
         </div>
@@ -186,8 +235,8 @@
           <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6c0 .5.5.8.9.5l7-4.8a.6.6 0 000-1L5.9 2.7c-.4-.3-.9 0-.9.5z"/></svg>
         </button>
         <div class="tl-scenes" role="tablist">
-          <button class="tl-scene" type="button" role="tab" aria-selected="true">1&nbsp; SFT warm-up</button>
-          <button class="tl-scene" type="button" role="tab" aria-selected="false" disabled>2&nbsp; RL</button>
+          <button class="tl-scene" type="button" role="tab" aria-selected="true" data-scene="sft">1&nbsp; SFT warm-up</button>
+          <button class="tl-scene" type="button" role="tab" aria-selected="false" data-scene="rl">2&nbsp; RL</button>
         </div>
         <div class="tl-bar"><div class="tl-fill"></div><div class="tl-ticks"></div></div>
       </div>
