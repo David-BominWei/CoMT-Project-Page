@@ -12,10 +12,19 @@
   <link rel="icon" type="image/svg+xml" href="static/images/logo.svg">
   <link rel="stylesheet" href="static/css/style.css">
   <link rel="stylesheet" href="static/css/results.css">
+  <link rel="stylesheet" href="static/css/page.css">
 </head>
 <body>
 
 <a class="monogram" href="#" aria-label="CoMT, back to top"><img src="static/images/logo.svg" alt="" class="logo">CoMT</a>
+
+<nav class="sec-nav" aria-label="Sections">
+  <a href="#demo">Demo</a>
+  <a href="#abstract">Abstract</a>
+  <a href="#method">Method</a>
+  <a href="#results">Results</a>
+  <a href="#bibtex">BibTeX</a>
+</nav>
 
 <header class="hero">
   <div class="container">
@@ -57,7 +66,7 @@
 </header>
 
 <main>
-  <section class="container">
+  <section class="container" id="demo">
     <!-- Live demo: one CoMT reasoning chain at a time, typed out in a loop (static/js/demo.js). -->
     <div class="demo reveal" style="--d: 320ms" aria-label="Animated examples of CoMT reasoning">
       <div class="stage">
@@ -290,12 +299,34 @@
       Averages are unweighted.
     </p>
   </section>
+
+  <section class="container section" id="bibtex">
+    <h2 class="section-title reveal">BibTeX</h2>
+    <div class="bib reveal">
+      <button class="bib-copy" type="button" aria-label="Copy BibTeX">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Copy</span>
+      </button>
+<pre>@article{wei2026comt,
+  title   = {Chain-of-Multimodal-Thought: Interleaved Textual and Latent Visual Reasoning},
+  author  = {Wei, Bomin and Yu, Junwei and Qin, Yiming and Kallidromitis, Konstantinos
+             and Ge, Jiaxin and Darrell, Trevor and Wang, XuDong},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    </div>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <p>This page is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+</footer>
 
 <script src="static/js/main.js"></script>
 <script src="static/js/demo_traces.js"></script>
 <script src="static/js/demo.js"></script>
 <script src="static/js/method.js"></script>
 <script src="static/js/results.js"></script>
+<script src="static/js/page.js"></script>
 </body>
 </html>
