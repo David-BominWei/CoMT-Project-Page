@@ -313,8 +313,12 @@
     rollsEl.append(box, list);
     const head = document.createElement('div');
     head.className = 'rhead';
-    head.innerHTML = '<span class="rq"></span><span></span><span>R</span><span>A</span>';
-    list.append(head);
+    head.innerHTML = '<span class="rq"></span><span></span><span data-k="R">Reward</span><span data-k="A">Advantage</span>';
+    // one frame around the reward and advantage columns
+    const frame = document.createElement('div');
+    frame.className = 'rabox';
+    frame.setAttribute('aria-hidden', 'true');
+    list.append(head, frame);
     defs.forEach((def, i) => {
       const row = document.createElement('div');
       row.className = 'roll';
@@ -781,8 +785,8 @@
     quality: { title: 'Quality score', what: 'The Stage 1 heads decode a visual token group during the rollout. Its quality q is scored against the teacher. The scores feed the visual rewards. They are also normalized across the rollouts of the same prompt for the token-level advantage.' },
     opd: { title: 'On-policy distillation', what: 'The teacher is trained with RL from the same base model on the same data, without visual tokens. A KL loss pulls CoMT’s text-token distribution toward it on CoMT’s own rollouts.' },
     tadv: { title: 'Token-level advantage', what: 'Each group’s quality score is normalized across the rollouts of the same prompt. A well-decoded group raises the chance of opening a group at that point, and a poor one lowers it. The rest of the rollout keeps the shared advantage.' },
-    R: { title: 'R', what: 'The sequence-level reward of this rollout. Each segment is one term: the answer, then one per visual token group.' },
-    A: { title: 'A', what: 'The advantage: this rollout’s reward compared with the other rollouts of the same question. Every token in the rollout shares it.' },
+    R: { title: 'Reward', what: 'The sequence-level reward of this rollout. Each segment is one term: the answer, then one per visual token group.' },
+    A: { title: 'Advantage', what: 'The advantage: this rollout’s reward compared with the other rollouts of the same question. Every token in the rollout shares it.' },
   };
   const pop = document.createElement('div');
   pop.className = 'mth-pop';
@@ -833,8 +837,8 @@
     if (eq) return [eq.dataset.r, eq];
     const map = [['.lb-t', 'tadv'], ['.teachers', 'teach'], ['.heads', 'heads'], ['.lb-sft', 'loss'], ['.lb-q', 'quality'], ['.opd', 'opd'], ['.rvlm', 'vlm'], ['.mth-vlm', 'vlm']];
     for (const [sel, key] of map) { const e = el.closest(sel); if (e) return [key, e]; }
-    const head = el.closest('.rhead span');
-    if (head && /^[RA]$/.test(head.textContent)) return [head.textContent, head];
+    const head = el.closest('.rhead span[data-k]');
+    if (head) return [head.dataset.k, head];
     if (el.closest('.rbar')) return ['R', el.closest('.rbar')];
     if (el.closest('.abar')) return ['A', el.closest('.abar')];
     return null;

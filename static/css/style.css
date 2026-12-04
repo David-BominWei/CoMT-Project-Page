@@ -1123,6 +1123,20 @@ sup {
   align-items: center;
 }
 .mth .rhead { margin-bottom: 12px; font-size: 11.5px; font-weight: 600; font-style: italic; color: var(--aff); }
+.mth .rlist { position: relative; }
+/* the frame spans the Reward and Advantage columns, from the header to the last rollout */
+.mth .rabox {
+  --rw: 284px;
+  position: absolute;
+  top: -8px;
+  bottom: -6px;
+  right: -8px;
+  width: calc(var(--rw) + 16px);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.mth.opd-on .rabox { visibility: hidden; }
 .mth .rhead span:nth-child(n + 3) { text-align: center; }
 .mth .roll {
   position: relative;
@@ -1389,7 +1403,9 @@ img.mth-fly { object-fit: cover; border: 1.5px solid var(--ink); border-radius: 
   .mth .grp::after, .mth .run::after { display: none; }
   .mth .rewards, .mth .opd { width: auto; }
   .mth .rbox { padding: 0 8px; font-size: 11.5px; }
-  .mth .rhead, .mth .roll { grid-template-columns: minmax(0, 1fr) 14px 76px 44px; column-gap: 6px; }
+  .mth .rhead, .mth .roll { grid-template-columns: minmax(0, 1fr) 14px 60px 60px; column-gap: 6px; }
+  .mth .rhead { font-size: 10.5px; }
+  .mth .rabox { --rw: 126px; right: -6px; width: calc(var(--rw) + 12px); }
   .mth .rewards { max-width: none; }
   .mth .eqt { font-size: 11px; padding: 1px 6px; }
   .mth[data-scene="rl"] .mth-rolls { grid-template-columns: 1fr; row-gap: 12px; }
